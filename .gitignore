@@ -1,0 +1,34 @@
+# Local runtime data
+[Dd]ata/
+history-*.sqlite3*
+usage-*.bin*
+notifications.txt
+运行状态.txt
+*.db
+*.sqlite*
+*.log
+*.tmp
+*.bak
+
+# Test fixtures, IDE and build outputs
+.test-work/
+.vs/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.pdb
+*.exe
+*.dll
+*.zip
+*.sha256
+Thumbs.db
+Desktop.ini
+
+# Local credentials and signing files
+.env
+.env.*
+*.pfx
+*.p12
+*.key
+*.pem
