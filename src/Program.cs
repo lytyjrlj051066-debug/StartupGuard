@@ -112,7 +112,10 @@ internal sealed class Host:IDisposable{
     internal static string Notification(List<Change> log){
         if(log.Count==0)return "";
         var many=log.GroupBy(c=>c.Kind).Select(g=>g.Key+" "+g.Count()+" 项");
-        return log.Count==1?Util.Clip(Util.Join(log[0].Kind,log[0].Row().Name,log[0].Row().Source),130):Util.Clip(String.Join("，",many),140);
+        if(log.Count!=1)return Util.Clip(String.Join("，",many),140);
+        var change=log[0];var row=change.Row();
+        string fields=row.TaskRules==null?"":change.Fields;
+        return Util.Clip(Util.Join(change.Kind,Util.Clip(row.Name,45),row.Source,fields),145);
     }
     void Updated(Snapshot snap,List<Change> log){
         if(stopped)return;

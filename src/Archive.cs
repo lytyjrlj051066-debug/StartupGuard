@@ -20,7 +20,8 @@ internal static class Delta {
         bool off=now.State==Util.Disabled && (old.State==Util.On||old.State==Util.Conditional);
         if(old.State!=now.State && old.State!=Util.Unknown && now.State!=Util.Unknown)fields.Add(old.State+" → "+now.State);
         if(old.Mark!=now.Mark && !(old.Dormant||now.Dormant))fields.Add(String.Equals(old.File,now.File,StringComparison.OrdinalIgnoreCase)?"启动命令或参数":"目标路径");
-        if(old.Config!=now.Config)fields.Add(old.When==now.When?"配置或作用范围":"触发条件");
+        if(now.Source==Util.Sources[2]&&now.TaskRules!=null)TaskFacts.Compare(old,now,fields);
+        else if(old.Config!=now.Config)fields.Add(old.When==now.When?"配置或作用范围":"触发条件");
         if(old.Name!=now.Name)fields.Add("显示名称");
         if(fields.Count==0)return null;
         now.Changed=at;c.Fields=String.Join("、",fields);
@@ -30,12 +31,13 @@ internal static class Delta {
         var changes=new List<Change>();
         foreach(var e in part.Items.Values){
             Entry old;rows.TryGetValue(e.Id,out old);
-            if(old!=null && e.State==Util.Unknown && old.State!=Util.Unknown && part.Info.Partial && old.Mark==e.Mark && old.Config==e.Config){
+            if(old!=null && ((e.TaskRules!=null&&e.Stale)||
+                (e.State==Util.Unknown && old.State!=Util.Unknown && part.Info.Partial && old.Mark==e.Mark && old.Config==e.Config))){
                 var previous=old.Copy();previous.Stale=true;rows[e.Id]=previous;if(!old.Stale)saved.Add(previous);continue;
             }
             var diff=Compare(old,e,at,reason);
             if(diff!=null&&!baseline&&(!e.Dormant||(old!=null&&!old.Dormant)))changes.Add(diff);
-            if(diff!=null || old==null || old.Stale!=e.Stale || old.State!=e.State || old.Status!=e.Status || old.Version!=e.Version || old.Product!=e.Product || old.Company!=e.Company || old.Detail!=e.Detail || old.Origin!=e.Origin)saved.Add(e);
+            if(diff!=null || old==null || old.Stale!=e.Stale || old.State!=e.State || old.Status!=e.Status || old.Version!=e.Version || old.Product!=e.Product || old.Company!=e.Company || old.Detail!=e.Detail || old.Origin!=e.Origin || !TaskFacts.Same(old.TaskRules,e.TaskRules))saved.Add(e);
             rows[e.Id]=e;
         }
         var missing=rows.Values.Where(i=>i.Source==part.Info.Source && !part.Items.ContainsKey(i.Id)).ToList();

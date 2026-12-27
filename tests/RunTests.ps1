@@ -1,10 +1,14 @@
-# Run from a writable checkout. All fixtures and binaries stay in .test-work.
+# All fixtures and binaries stay in a unique child of OutputRoot or .test-work.
 [CmdletBinding()]
-param([ValidateSet('check','counts','portable','preview')][string[]]$Suite = @('check','counts','portable','preview'))
+param(
+    [ValidateSet('check','counts','portable','preview','conditions')]
+    [string[]]$Suite = @('check','counts','portable','preview','conditions'),
+    [string]$OutputRoot
+)
 $ErrorActionPreference = 'Stop'
 $source = Join-Path (Split-Path -Parent $PSScriptRoot) 'src'
 $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
-$root = Join-Path (Split-Path -Parent $PSScriptRoot) '.test-work'
+$root = if ($OutputRoot) { [IO.Path]::GetFullPath($OutputRoot) } else { Join-Path (Split-Path -Parent $PSScriptRoot) '.test-work' }
 $base = Join-Path $root ([guid]::NewGuid().ToString('N'))
 $bin = Join-Path $base 'bin'
 $previousTemp = $env:TEMP
@@ -21,6 +25,7 @@ try {
     $env:TEMP = "$base\tmp"
     $env:TMP = $env:TEMP
     foreach ($name in $Suite) {
+        Write-Host "Suite: $name"
         $test = Join-Path $PSScriptRoot "$name.cs"
         $exe = Join-Path $bin "$name.exe"
         & "$framework\csc.exe" /noconfig /nologo /codepage:65001 /langversion:5 /optimize+ /platform:x64 /win32manifest:"$source\app.manifest" /target:exe /main:StartupGuard.Tester /out:"$exe" $refs $files $test

@@ -47,7 +47,7 @@ internal sealed partial class Dashboard {
         }
         Pair("配置来源",e.Origin);
         if(!String.IsNullOrWhiteSpace(e.Command))Pair("启动命令",e.Command);
-        Pair("识别依据",e.Detail);
+        Pair(e.TaskRules==null?"识别依据":"任务条件",e.Detail);
         if(e.Product!=""||e.Version!="")Pair("文件产品与版本",Util.Join(e.Product,e.Version));
         if(e.Status=="文件存在"&&Util.Local(e.File)){
             Label("当前文件的嵌入签名");var status=Wrap(fields,"按需离线核验，不查撤销状态或系统编录。",12.5,Mut);
@@ -72,7 +72,7 @@ internal sealed partial class Dashboard {
         if(row==null){
             if(page==2){
                 Wrap(fields,"记录规则",17,Ink,true);Notice("只在看到配置变化时记一条，首次扫描不发送新增通知。");
-                Pair("记录内容","新增、移除、重新启用、禁用、路径或参数变化。");
+                Pair("记录内容","新增、移除、重新启用、禁用、路径、参数或计划任务条件变化。");
                 Pair("扫描中断时","下次启动与上一次成功的快照进行比对。中间出现又消失的入口可能无法发现。");
                 Pair("保存位置",Util.Home);Pair("保留范围","最近 3,000 条变更，仅供当前 Windows 账户解密。");
             }else{Wrap(fields,"入口详情",17,Ink,true);Wrap(fields,"选择左侧记录查看来源与启动条件。",13,Mut);}

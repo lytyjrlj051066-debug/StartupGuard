@@ -15,8 +15,8 @@ using System.ComponentModel;
 [assembly: AssemblyTitle("启动哨兵")]
 [assembly: AssemblyDescription("Windows 本地自启动只读监测")]
 [assembly: AssemblyProduct("启动哨兵")]
-[assembly: AssemblyVersion("1.1.1.0")]
-[assembly: AssemblyFileVersion("1.1.1.0")]
+[assembly: AssemblyVersion("1.1.2.0")]
+[assembly: AssemblyFileVersion("1.1.2.0")]
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 namespace StartupGuard {
 internal static class Util {
@@ -81,6 +81,7 @@ internal sealed class Entry {
     public string Id {get;set;} public string Source{get;set;} public string Name{get;set;} public string State{get;set;}
     public string When{get;set;} public string Origin{get;set;} public string Scope{get;set;} public string File{get;set;}
     public string Command{get;set;} public string Detail{get;set;} public string Mark{get;set;} public string Config{get;set;}
+    public TaskFacts TaskRules{get;set;}
     public string First{get;set;} public string Changed{get;set;} public string Product{get;set;} public string Company{get;set;}
     public string Status{get;set;} public string Version{get;set;} public string Group{get;set;} public string GroupKey{get;set;}
     public bool Stale{get;set;} public bool Dormant{get;set;}

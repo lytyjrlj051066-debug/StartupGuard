@@ -2,10 +2,10 @@
 
 <h1 align="center">启动哨兵 · StartupGuard</h1>
 <p align="center">查清 Windows 登录时会启动什么，发现哪些软件悄悄改了启动配置。</p>
-<p align="center"><img src="docs/badges.svg" alt="v1.1.1 · Windows x64 · .NET Framework 4.8"></p>
+<p align="center"><img src="docs/badges.svg" alt="v1.1.2 · Windows x64 · .NET Framework 4.8"></p>
 
 <p align="center">
-  <strong><a href="https://github.com/lytyjrlj051066-debug/StartupGuard/releases/download/v1.1.1/StartupGuard-v1.1.1-win-x64.zip">下载 Windows x64 免安装版</a></strong>
+  <strong><a href="https://github.com/lytyjrlj051066-debug/StartupGuard/releases/download/v1.1.1/StartupGuard-v1.1.1-win-x64.zip">已发布的 v1.1.1 便携版</a></strong>
   · <a href="https://github.com/lytyjrlj051066-debug/StartupGuard/releases/download/v1.1.1/StartupGuard-v1.1.1-win-x64.zip.sha256">SHA-256 校验值</a>
   · <a href="https://github.com/lytyjrlj051066-debug/StartupGuard/releases/tag/v1.1.1">版本说明</a>
 </p>
@@ -16,9 +16,17 @@ StartupGuard is a read-only Windows tray app. It groups startup entries by appli
 
 以上及下文截图由程序界面加载模拟数据生成。名称、图标、路径和数字均为示例。
 
+## v1.1.2 候选版
+
+本分支新增计划任务条件比对。上方下载链接仍指向已发布的 v1.1.1。需要验证新功能时请使用候选包，或按[构建说明](BUILD.md)从源码编译。
+
+- 在「启动清单」查看隐藏、电池、网络、空闲、唤醒、错过后补运行和按需启动条件。两个电池条件分别记录。未能确认的值标为「待复核」。
+- 旧快照首次读取会补齐缺少的条件。启用开关、目标路径和触发器仍会比较。同一项的多处变化合并显示，变更提醒不包含完整命令行。
+- 同一 Windows 账户升级前，先退出旧副本并保留整个原目录和数据目录。便携版在程序旁使用 `Data`。更早的本地版可能另有数据目录，请先核对实际位置。仅把数据的独立副本放进新目录，在核对记录、提醒开关和统计偏好后再切换。发现无法解密时请保留原文件，返回旧版和同一时点的原备份。
+
 ## 三步开始
 
-1. 下载上方的 Windows x64 压缩包，完整解压到自己有写入权限的本地文件夹。发行文件未做代码签名，可按[校验指南](BUILD.md#verify)核对下载内容。
+1. 取得对应版本的 Windows x64 压缩包，完整解压到自己有写入权限的本地文件夹。发行文件未做代码签名，可按[校验指南](BUILD.md#verify)核对下载内容。
 2. 双击 `启动哨兵.exe`。首次扫描建立基准，之后发现的变化会出现在「变更记录」。
 3. 关闭窗口后，程序在托盘继续监控。单击蓝色盾牌重新打开窗口，右击选择「退出监控」才能完全退出。
 

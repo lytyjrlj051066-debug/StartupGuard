@@ -5,7 +5,7 @@ using System.Security.Principal;
 namespace StartupGuard {
     // A portable copy must never silently fall back to another profile or a different disk.
     internal static class Portable {
-        public const string Version = "1.1.1";
+        public const string Version = "1.1.2";
         public const string Help = "无法使用程序旁的 Data 文件夹。请将整个压缩包解压到自己可写的本地文件夹，检查磁盘空间以及 Data 是否被同名文件、链接或只读设置占用。原有数据请先备份。";
 
         public static string Resolve(string executableFolder) {

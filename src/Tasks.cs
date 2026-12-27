@@ -61,9 +61,13 @@ internal sealed partial class Sources {
                 try{
                     task=((dynamic)tasks)[i];path=((dynamic)task).Path;
                     string raw=((dynamic)task).Xml;
+                    if(String.IsNullOrWhiteSpace(raw))throw new FormatException("未返回任务定义。");
                     if(raw.IndexOf("BootTrigger",StringComparison.OrdinalIgnoreCase)<0&&raw.IndexOf("LogonTrigger",StringComparison.OrdinalIgnoreCase)<0&&raw.IndexOf("EventTrigger",StringComparison.OrdinalIgnoreCase)<0&&raw.IndexOf("SessionStateChangeTrigger",StringComparison.OrdinalIgnoreCase)<0)continue;
                     var row=ParseTask(path,raw);
-                    if(row!=null)b.Add(row);
+                    if(row!=null){
+                        if(row.Stale||row.TaskRules.Pending.Length!=0)b.Warn("个别任务条件暂不可读，已标为待复核。",false);
+                        b.Add(row);
+                    }
                 }catch(Exception ex){
                     if(path=="")b.Error("读取任务",ex);
                     else{b.Protected.Add(Util.Hash("2|"+path.ToUpperInvariant()));b.Warn("个别任务 "+Util.Err(ex),false);}
@@ -84,20 +88,24 @@ internal sealed partial class Sources {
     public static Entry ParseTask(string path,string raw){
         XElement root;using(var r=new StringReader(raw))root=Util.Xml(r);
         var triggers=root.Elements().FirstOrDefault(t=>t.Name.LocalName=="Triggers");if(triggers==null)return null;
-        List<string> names=new List<string>(),details=new List<string>(),cmds=new List<string>();bool any=false,direct=false;
+        List<string> names=new List<string>(),details=new List<string>(),cmds=new List<string>();bool any=false,direct=false,incomplete=false;
         foreach(var t in triggers.Elements()){
             string type=t.Name.LocalName;
             var name=type=="BootTrigger"?"开机时":type=="LogonTrigger"?"登录时":type=="EventTrigger"?"事件触发":type=="SessionStateChangeTrigger"?"会话变化":"";
             if(name=="")continue;
-            bool active=!Util.Node(t,"Enabled").Equals("false",StringComparison.OrdinalIgnoreCase);
+            bool? activeFlag=TaskFacts.Flag(t,"Enabled",true);
+            if(!activeFlag.HasValue)incomplete=true;
+            bool active=activeFlag==true;
             if(active){any=true;if(type=="BootTrigger"||type=="LogonTrigger")direct=true;}
-            names.Add(Util.Join(name,Delay(Util.Node(t,"Delay")),active?"":"已停用"));
+            names.Add(Util.Join(name,Delay(Util.Node(t,"Delay")),!activeFlag.HasValue?"待复核":active?"":"已停用"));
             string more=Util.Join(Util.Node(t,"UserId"),Util.Node(t,"StateChange"),Util.Node(t,"Subscription"));
             if(more!="")details.Add(more);
         }
         if(names.Count==0)return null;
         var settings=root.Elements().FirstOrDefault(t=>t.Name.LocalName=="Settings");
-        bool enabled=!Util.Node(settings,"Enabled").Equals("false",StringComparison.OrdinalIgnoreCase);
+        bool? enabledFlag=TaskFacts.Flag(settings,"Enabled",true);
+        if(!enabledFlag.HasValue)incomplete=true;
+        bool enabled=enabledFlag==true;
         var actions=root.Elements().FirstOrDefault(t=>t.Name.LocalName=="Actions");
         string file="";
         if(actions!=null)foreach(var a in actions.Elements()){
@@ -113,12 +121,15 @@ internal sealed partial class Sources {
         var principal=root.Descendants().FirstOrDefault(t=>t.Name.LocalName=="Principal");
         string account=Util.Join(Util.Node(principal,"UserId"),Util.Node(principal,"GroupId"));
         if(account=="S-1-5-18")account="SYSTEM";else if(account=="S-1-5-32-545")account="Users";
-        string state=!enabled||!any?Util.Disabled:direct?Util.On:Util.Conditional;
+        string state=incomplete?Util.Unknown:!enabled||!any?Util.Disabled:direct?Util.On:Util.Conditional;
         string when=String.Join("、",names.Distinct());
         string extra=triggers.ToString(SaveOptions.DisableFormatting)+(principal==null?"":principal.ToString(SaveOptions.DisableFormatting))
                      +(actions==null?"":actions.ToString(SaveOptions.DisableFormatting));
-        var desc=Util.Join(Util.Node(settings,"Hidden")=="true"?"隐藏任务":"",String.Join(" / ",details.Distinct()),"已列出启动与事件条件");
-        return Entry.Create(2,path,Util.FileName(path),state,when,"任务计划程序  "+path,account==""?"任务账户":account,String.Join("  |  ",cmds),file,desc,extra);
+        var facts=TaskFacts.Read(triggers,principal,actions,settings);
+        var desc=Util.Join(facts.Describe(),String.Join(" / ",details.Distinct()),"已列出启动与事件条件");
+        var row=Entry.Create(2,path,Util.FileName(path),state,when,"任务计划程序  "+path,account==""?"任务账户":account,String.Join("  |  ",cmds),file,desc,extra);
+        row.TaskRules=facts;row.Stale=incomplete;
+        return row;
     }
 }
 }
