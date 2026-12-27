@@ -5,9 +5,9 @@
 <p align="center"><img src="docs/badges.svg" alt="v1.1.2 · Windows x64 · .NET Framework 4.8"></p>
 
 <p align="center">
-  <strong><a href="https://github.com/lytyjrlj051066-debug/StartupGuard/releases/download/v1.1.1/StartupGuard-v1.1.1-win-x64.zip">已发布的 v1.1.1 便携版</a></strong>
-  · <a href="https://github.com/lytyjrlj051066-debug/StartupGuard/releases/download/v1.1.1/StartupGuard-v1.1.1-win-x64.zip.sha256">SHA-256 校验值</a>
-  · <a href="https://github.com/lytyjrlj051066-debug/StartupGuard/releases/tag/v1.1.1">版本说明</a>
+  <strong><a href="https://github.com/lytyjrlj051066-debug/StartupGuard/releases/download/v1.1.2/StartupGuard-v1.1.2-win-x64.zip">下载 v1.1.2 便携版</a></strong>
+  · <a href="https://github.com/lytyjrlj051066-debug/StartupGuard/releases/download/v1.1.2/StartupGuard-v1.1.2-win-x64.zip.sha256">SHA-256 校验值</a>
+  · <a href="https://github.com/lytyjrlj051066-debug/StartupGuard/releases/tag/v1.1.2">版本说明</a>
 </p>
 
 StartupGuard is a read-only Windows tray app. It groups startup entries by application, tracks configuration changes, and offers optional local counts of foreground use.
@@ -16,9 +16,9 @@ StartupGuard is a read-only Windows tray app. It groups startup entries by appli
 
 以上及下文截图由程序界面加载模拟数据生成。名称、图标、路径和数字均为示例。
 
-## v1.1.2 候选版
+## v1.1.2 新功能
 
-本分支新增计划任务条件比对。上方下载链接仍指向已发布的 v1.1.1。需要验证新功能时请使用候选包，或按[构建说明](BUILD.md)从源码编译。
+本次更新增加了计划任务条件比对。升级前先退出旧版并保留整个目录。要延续历史，请在原 Windows 账户下把旧版 Data 文件夹的副本放到新程序旁边。[旧版 v1.1.1](https://github.com/lytyjrlj051066-debug/StartupGuard/releases/tag/v1.1.1) 仍可下载。
 
 - 在「启动清单」查看隐藏、电池、网络、空闲、唤醒、错过后补运行和按需启动条件。两个电池条件分别记录。未能确认的值标为「待复核」。
 - 旧快照首次读取会补齐缺少的条件。启用开关、目标路径和触发器仍会比较。同一项的多处变化合并显示，变更提醒不包含完整命令行。
